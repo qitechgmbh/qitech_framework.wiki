@@ -135,7 +135,6 @@ After:
 use qitech_lib::units::{Angle, AngularVelocity, Length, Velocity};
 use qitech_framework::machine::Measurement;
 
-#[derive(Debug, Clone, Default)]
 pub struct Measurements {
     pub traverse_position: Measurement<Option<Length>>,
     pub puller_speed: Measurement<Velocity>,
@@ -163,7 +162,6 @@ pub struct StateEvent {
 
 After:
 ```rust
-#[derive(Debug, Clone, Default)]
 pub struct StateProperties {
     pub higher_tolerance: StateProperty<Length>,
     pub lower_tolerance: StateProperty<Length>,
@@ -316,7 +314,6 @@ and put all the remaining mutations in as config properties.
 
 
 ```rust
-#[derive(Debug, Clone, Default)]
 pub struct ConfigProperties {
     pub traverse_limit_inner: ConfigProperty<Length>,
     pub traverse_limit_outer: ConfigProperty<Length>,
@@ -703,7 +700,6 @@ used directly as property inside the code.
 ### 6.1 Injecting Config Properties and Removing duplicate state properties
 
 ```rust
-#[derive(Debug)]
 pub struct TraverseController {
     limit_inner: Length,
     limit_outer: Length,
@@ -719,7 +715,6 @@ handle both responsibilities we need to hijack the old regular values at the sou
 and replace them with config properties as seen below.
 
 ```rust
-#[derive(Debug)]
 pub struct TraverseController {
     limit_outer: ConfigProperty<Length>,
     limit_inner: ConfigProperty<Length>,
