@@ -1,3 +1,7 @@
+Minimal-Example Digital Output Video-Skript
+
+QiTech Framework can be used
+
 Wir haben heute ein kleines Demo Coding für euch. Wir wollen euch zeigen, wie einfach man mit dem neuen QiTech Framework seine eigene Control software bauen kann.
 
 Neues Projekt erstellen mit cargo init
