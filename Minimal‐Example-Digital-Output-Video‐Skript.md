@@ -1,8 +1,6 @@
 # Minimal-Example Digital Output Video-Skript
 
-QiTech Framework can be used
-
-Wir haben heute ein kleines Demo Coding für euch. Wir wollen euch zeigen, wie einfach man mit dem neuen QiTech Framework seine eigene Control software bauen kann.
+In diesem skript zeigen wir wie man das QiTech Framework nutzt um eine Digital-Output EtherCAT klemme anzusteuern.
 
 ## Neues Projekt erstellen mit cargo init
 
