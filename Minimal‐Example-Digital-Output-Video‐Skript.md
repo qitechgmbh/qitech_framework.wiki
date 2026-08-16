@@ -1,6 +1,6 @@
 # Minimal-Example Digital Output Video-Skript
 
-In diesem skript zeigen wir wie man das QiTech Framework nutzt um eine Digital-Output EtherCAT klemme anzusteuern.
+In diesem Skript zeigen wir wie man das QiTech Framework nutzt um eine Digital-Output EtherCAT klemme anzusteuern.
 
 ## Neues Projekt erstellen mit cargo init
 
