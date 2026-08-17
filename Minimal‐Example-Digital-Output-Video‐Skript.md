@@ -26,8 +26,8 @@ cd el2004_example
 
 `cargo init` generates the minimal skeleton of a Rust application:
 
-- **`Cargo.toml`** — the project manifest. This is where we declare our dependencies in the next step.
-- **`src/main.rs`** — the entry point, prefilled with a Hello-World `main()` that we will replace step by step.
+- **`Cargo.toml`**: the project manifest. This is where we declare our dependencies in the next step.
+- **`src/main.rs`** :the entry point, prefilled with a Hello-World `main()` that we will replace step by step.
 
 Run `cargo run` once now — if it prints `Hello, world!`, your Rust toolchain works and we can start building.
 
