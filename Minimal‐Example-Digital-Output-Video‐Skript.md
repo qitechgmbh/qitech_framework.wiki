@@ -1,16 +1,61 @@
 # Minimal-Example Digital Output Video-Skript
 
+A complete Skript according to the Video to walk you through a whole minimal example.
+This is the template example for all QiTech Framework minimal machines. If you can follow this page, you can build the Digital In, Analog In, and Analog Out variants the same way.
+
 In diesem Skript zeigen wir wie man das QiTech Framework nutzt um eine Digital-Output EtherCAT klemme anzusteuern.
 
+# Introduction
+
+The full QiTech Framework loop: 
+
+YAML schema → machine struct → runtime → EtherCAT terminal → LED
+
+and the other direction, how the achine shows in up in the TUI to operate it.
+<img width="1312" height="720" alt="Screenshot 2026-08-17 at 12 57 29" src="https://github.com/user-attachments/assets/5d0309ac-db87-4459-862b-b5e27d8a395b" />
+
+
+
+## Creating a new Project using cargo innit
 ## Neues Projekt erstellen mit cargo init
 
+We build this example as a standalone Cargo project, no clone of the framework repository needed. Create an empty project and enter it:
+
+​```bash
+cargo init el2004_example
+cd el2004_example
+​```
+
+`cargo init` generates the minimal skeleton of a Rust application:
+
+- **`Cargo.toml`** — the project manifest. This is where we declare our dependencies in the next step.
+- **`src/main.rs`** — the entry point, prefilled with a Hello-World `main()` that we will replace step by step.
+
+Run `cargo run` once now — if it prints `Hello, world!`, your Rust toolchain works and we can start building.
+
+
 ## QiTech Framework als dependency
+
+## QiTech Framework as dependency
+
+Open `Cargo.toml` and add the framework crates under `[dependencies]`:
 
 ```toml
 [dependencies]
 qitech_framework = { git = "https://github.com/qitechgmbh/qitech_framework", rev = "812babfe83dd4d14a3e16d40e1174b5b4718e017" }
 qitech_framework_tui = { git = "https://github.com/qitechgmbh/qitech_framework", rev = "812babfe83dd4d14a3e16d40e1174b5b4718e017" }
 ```
+
+**What each crate provides:**
+
+- **`qitech_framework`**:the machine toolkit and the runtime that executes your machine in a fixed cycle.
+- **`qitech_framework_tui`**: the terminal interface we will operate the machine with.
+- **`qitech_lib`**: the hardware abstraction layer; it contains the driver for the EL2004 terminal we use later.
+<img width="436" height="701" alt="Screenshot 2026-08-17 at 13 09 11" src="https://github.com/user-attachments/assets/afc1447f-68bc-4bb7-9960-341e7c279abd" />
+
+
+
+The framework is not published on crates.io yet, so we pull it straight from GitHub as a **git dependency**. The `rev` pins an exact commit: this guarantees the example builds identically for everyone, even as the framework keeps evolving. When you later target a newer framework version, update the `rev` values (and expect small API changes).
 
 ## Start QiTech Runtime without any hardware
 
