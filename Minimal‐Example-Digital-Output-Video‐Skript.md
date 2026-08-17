@@ -60,44 +60,35 @@ The framework is not published on crates.io yet, so we pull it straight from Git
 ## Start QiTech Runtime without any hardware
 
 ```rust
-let config = RuntimeConfiguration::new()
-    .cycle_period(Duration::from_millis(100));
+#[tokio::main]
+pub async fn main() {
+    let config_rt = RuntimeConfiguration::new()
+        .ethercat(EtherCATConfig::default())
+        .machine::<MyMachine>();
 
-let session = session::debug::runtime();
-
-let rt = Runtime::init(config, session).expect("Failed to create runtime!");
-rt.run().expect("Runtime error!");
+    run_headless(config_rt).await.unwrap()
+}
 ```
 
 ## Add EtherCAT (and connect hardware)
 
 ```rust
 let config = RuntimeConfiguration::new()
-    .cycle_period(Duration::from_millis(100))
     .ethercat(EtherCATConfig {
         interface_scan_interval: Duration::from_secs(1),
-        master_config: None,
+        master_config: Default::default(),
         stay_in_preop: false,
     });
 ```
 
-Einmal ausführen → nichts geht. Dann cargo build und run mit sudo!
+Einmal ausführen → nichts geht. Dann cargo build und run!
 
-## Selbe Config mit TUI
+## Dann ausführen mit der TUI
 
 ```rust
-let (session_rt, session_tui) = session::crossbeam(64);
-
-thread::spawn(move || {
-    let rt = Runtime::init(config, session_rt).expect("Failed to create runtime!");
-    rt.run().expect("Runtime error!");
-});
-
-// run slightly faster than the export interval so we don't stay behind
-let config = TuiConfiguration::new().refresh_rate(Duration::from_secs_f64(1.0 / 40.0));
-
-let app = Tui::create(config).unwrap();
-app.run(session_tui).unwrap()
+run_with_tui(config_rt, TuiConfiguration::default())
+    .await
+    .unwrap()
 ```
 
 ## Neue Machine erstellen. Hier Beispielhaft den EL2004 Digital Output (LEDs an/aus)
@@ -107,6 +98,7 @@ Ziel: Eine LEDs über die TUI an/aus machen.
 ### Struct für Machine erstellen
 
 ```rust
+#[derive(Machine)]
 pub struct EL2004Machine {
     leds_on: ConfigProperty,
     el2004: Rc<RefCell>,
@@ -142,23 +134,6 @@ Leeres act() for now. Machine macht erst mal noch nichts
 fn act(&mut self, dt: Duration) -> qitech_framework::machine::ActResult {
     Ok(())
 }
-```
-
-### Dann MachineDescriptor. Das sagt, wie unsere Machine einzuordnen ist.
-
-Die IDENTIFICATION gibt an, welche Klemmen für unsere Machine wichtig sind. Standard ist alles 0. QiTech Framework kann diese werte noch nicht setzten, kommt aber bald dazu
-
-```rust
-const IDENTIFICATION: MachineIdentification = MachineIdentification {
-    vendor_id: 0,
-    machine_id: 0,
-};
-```
-
-Das SCHEMA zeigt auf eine YAML Datei. Hier steht drin, wie QiTech Framework die Daten der Machine nach außen (ua. in der TUI anzeigen soll).
-
-```rust
-const SCHEMA: &'static str = include_str!("../EL2004Machine.yml");
 ```
 
 ### Yaml Datei erstellen
