@@ -32,7 +32,6 @@ cd el2004_example
 Run `cargo run` once now — if it prints `Hello, world!`, your Rust toolchain works and we can start building.
 
 
-## QiTech Framework als dependency
 
 ## QiTech Framework as dependency
 
