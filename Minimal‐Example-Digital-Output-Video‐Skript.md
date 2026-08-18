@@ -6,6 +6,10 @@ This is the template example for all QiTech Framework minimal machines. If you c
 # Table of Contents 
   1. [Introduction](#1-introduction) 
   2. [Requirements](#2-requirements)
+  3. [Hardware Setup](#3-hardware-setup)
+  4. [Software Setup](#4-software-setup)
+  5. [Demo in the TUI](#5-demo-in-the-tui)
+  6. [Complete Code](#6-complete-code)
 
 
 # 1. Introduction
@@ -34,6 +38,50 @@ Software:
 - Linux with a wired Ethernet port (EtherCAT needs raw network access this is why we run with sudo later)
 - [Rust toolchain](https://rustup.rs/) (stable) and git
 - No QiTech repositories need to be cloned everything arrives as a Cargo dependency
+
+# 3. Hardware Setup
+
+Perform the following wiring on the EK1100:
+
+Red wire (+24 V) → Terminal 2
+
+Black wire (0 V) → Terminal 3
+
+Jumper wire from Terminal 1 → Terminal 6
+
+Jumper wire from Terminal 5 → Terminal 7
+
+EK1100 Minimal Wiring
+
+
+<img width="371" height="300" alt="Screenshot 2026-08-18 at 14 55 25" src="https://github.com/user-attachments/assets/0b500ed6-7bb8-4e13-a1a4-a8bc50836a08" />
+
+EL2004 Terminal
+
+<img width="276" height="384" alt="Screenshot 2026-08-18 at 15 07 28" src="https://github.com/user-attachments/assets/a1a0d850-5515-4606-a403-15932d475cec" />
+
+EK1100 + EL2004 Connected
+
+
+<img width="71" height="322" alt="Screenshot 2026-08-18 at 15 08 02" src="https://github.com/user-attachments/assets/5801417f-bebb-4358-9d8d-c263cd860c0f" />
+
+Power: connect the 24 V adapter to the hollow plug used earlier. Example AC/DC adapter
+
+
+<img width="194" height="428" alt="Screenshot 2026-08-18 at 15 09 09" src="https://github.com/user-attachments/assets/5f346710-e343-4267-97e8-cf482462ccfe" />
+
+
+Ethernet: use a standard LAN cable to connect your PC directly to the EK1100's upper RJ45 port. No switch, no router, EtherCAT is not regular Ethernet traffic. The final powered-up setup:
+
+<img width="197" height="341" alt="Screenshot 2026-08-18 at 15 10 10" src="https://github.com/user-attachments/assets/dab32c10-62e3-48d6-9f20-3eb869d4ad4f" />
+
+
+
+After wiring, your module should look like Figure 1. 
+
+
+
+# 4. Software Setup
 
 ## Creating a new Project using cargo init
 
@@ -334,8 +382,110 @@ In the TUI you should see: EtherCAT reaches **Op**, the machine **EL2004 (0)** a
 
 Select `leds_on`, set it to `true` — **the LEDs on the terminal light up.** Set it back, they go dark. That is the whole loop: YAML schema → TUI entry → config property → `act()` → EtherCAT output → light.
 
+## 5. Demo in the TUI
 
-## Complete Code
-<img width="1323" height="724" alt="Screenshot 2026-08-17 at 15 00 48" src="https://github.com/user-attachments/assets/22f7aa22-bf6a-47e6-b9cb-eb001b37ac1c" />
+Everything compiles now. Build, then run with `sudo` (EtherCAT needs a raw network socket):
 
+```bash
+cargo build && sudo ./target/debug/el2004_example
+```
+
+In the TUI you should see: EtherCAT reaches **Op**, the machine **EL2004 (0)** appears, and its Config tab shows `leds_on: false`.
+
+<img width="600" alt="The machine appears: EtherCAT in Op, EL2004 (0) in the machine list, leds_on in the Config tab" src="https://github.com/user-attachments/assets/b9780c1a-a9fa-48b0-bfb9-d7b78f238083" />
+
+Select `leds_on`, set it to `true` — **the LEDs on the terminal light up.** Set it back, they go dark. That is the whole loop: YAML schema → TUI entry → config property → `act()` → EtherCAT output → light.
+
+The Events tab of `leds_on` tells the same story as a protocol: `Registered` with `default=false`, then `true => Accepted`, then `false => Accepted`.
+
+<!-- 📷 Screenshot: Events tab of leds_on (Registered → true Accepted → false Accepted) · 📷 Photo: terminal with LEDs lit -->
+
+---
+
+## 6. Complete Code
+
+For reference: the finished `src/main.rs` in one piece:
+
+```rust
+use std::{cell::RefCell, rc::Rc, thread, time::Duration};
+
+use ethercat_hal::{
+    devices::beckhoff_modules::el2004::EL2004,
+    io::digital_output::DigitalOutputDevice,
+};
+use qitech_framework::{
+    MachineIdentification,
+    machine::{ConfigProperty, Machine, MachineBuild, MachineDescriptor},
+    runtime::{EtherCATConfig, Runtime, RuntimeConfiguration},
+    session,
+};
+use qitech_framework_tui::{Tui, TuiConfiguration};
+
+pub struct EL2004Machine {
+    leds_on: ConfigProperty<bool>,
+    el2004: Rc<RefCell<EL2004>>,
+}
+
+impl Machine for EL2004Machine {
+    fn act(&mut self, _dt: Duration) -> qitech_framework::machine::ActResult {
+        let mut el2004 = self.el2004.borrow_mut();
+
+        for port in 0..el2004.get_port_count() {
+            el2004.set_output(port, self.leds_on.get());
+        }
+
+        Ok(())
+    }
+}
+
+impl MachineDescriptor for EL2004Machine {
+    const IDENTIFICATION: MachineIdentification = MachineIdentification {
+        vendor_id: 0,
+        machine_id: 0,
+    };
+
+    const SCHEMA: &'static str = include_str!("../el2004_machine.yml");
+}
+
+impl MachineBuild for EL2004Machine {
+    fn build(
+        ctx: &mut qitech_framework::machine::BuildContext,
+    ) -> qitech_framework::machine::BuildResult<Self> {
+        let el2004 = ctx.find_ethercat_device::<EL2004>(0)?;
+
+        let leds_on = ctx
+            .config::<bool>("leds_on")
+            .default(false)
+            .build()?;
+
+        Ok(Self { el2004, leds_on })
+    }
+}
+
+fn main() {
+    let config = RuntimeConfiguration::new()
+        .cycle_period(Duration::from_millis(100))
+        .ethercat(EtherCATConfig {
+            interface_scan_interval: Duration::from_secs(1),
+            master_config: None,
+            stay_in_preop: false,
+        })
+        .machine::<EL2004Machine>();
+
+    let (session_rt, session_tui) = session::crossbeam(64);
+
+    thread::spawn(move || {
+        let rt = Runtime::init(config, session_rt).expect("Failed to create runtime!");
+        rt.run().expect("Runtime error!");
+    });
+
+    let tui_config = TuiConfiguration::new()
+        .refresh_rate(Duration::from_secs_f64(1.0 / 30.0));
+
+    let app = Tui::create(tui_config).expect("Failed to create TUI!");
+    app.run(session_tui).expect("TUI error!");
+}
+```
+
+(In `act()` the parameter is written `_dt` here — the underscore silences the "unused variable" warning as long as we don't use it.)
 
