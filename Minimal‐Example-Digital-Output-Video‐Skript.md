@@ -60,8 +60,8 @@ The framework is not published on crates.io yet, so we pull it straight from Git
 
 Replace the Hello-World `main()` with the smallest possible runtime start:
 
-​```rust
-use qitech_framework::runtime::RuntimeConfiguration;
+```rust
+​use qitech_framework::runtime::RuntimeConfiguration;
 use qitech_framework::run_with_tui;
 use qitech_framework_tui::TuiConfiguration;
 
@@ -73,7 +73,7 @@ pub async fn main() {
         .await
         .unwrap()
 }
-​```
+```
 
 **What happens here:**
 
