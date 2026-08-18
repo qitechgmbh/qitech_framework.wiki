@@ -11,7 +11,8 @@ The full QiTech Framework loop:
 YAML schema → machine struct → runtime → EtherCAT terminal → LED
 
 and the other direction, how the machine shows in up in the TUI to operate it.
-<img width="1312" height="720" alt="Screenshot 2026-08-17 at 12 57 29" src="https://github.com/user-attachments/assets/5d0309ac-db87-4459-862b-b5e27d8a395b" />
+<img width="722" height="705" alt="Screenshot 2026-08-18 at 13 18 21" src="https://github.com/user-attachments/assets/a8ad52c1-3389-4595-9d1e-1bfaa074a8f4" />
+
 
 
 
@@ -48,7 +49,8 @@ qitech_framework_tui = { git = "https://github.com/qitechgmbh/qitech_framework",
 - **`qitech_framework`**:the machine toolkit and the runtime that executes your machine in a fixed cycle.
 - **`qitech_framework_tui`**: the terminal interface we will operate the machine with.
 - **`qitech_lib`**: the hardware abstraction layer; it contains the driver for the EL2004 terminal we use later.
-<img width="436" height="701" alt="Screenshot 2026-08-17 at 13 09 11" src="https://github.com/user-attachments/assets/afc1447f-68bc-4bb7-9960-341e7c279abd" />
+
+<img width="442" height="705" alt="Screenshot 2026-08-18 at 13 14 51" src="https://github.com/user-attachments/assets/34313e17-f173-4e0b-b14f-5941da4c7345" />
 
 
 
