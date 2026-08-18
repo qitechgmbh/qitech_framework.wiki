@@ -1,4 +1,3 @@
-# Minimal-Example Digital Output Video-Skript
 
 A complete script according to the video to walk you through a whole minimal example building a standalone app on the QiTech Framework that toggels the LEDs of a Beckhoff EL2004 from the TUI.
 This is the template example for all QiTech Framework minimal machines. If you can follow this page, you can build the Digital In, Analog In, and Analog Out variants the same way.
