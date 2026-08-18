@@ -1,20 +1,39 @@
 # Minimal-Example Digital Output Video-Skript
 
-A complete Skript according to the Video to walk you through a whole minimal example.
+A complete Skript according to the Video to walk you through a whole minimal example building a standalone app on the QiTech Framework that toggels the LEDs of a Beckhoff EL2004 from the TUI.
 This is the template example for all QiTech Framework minimal machines. If you can follow this page, you can build the Digital In, Analog In, and Analog Out variants the same way.
 
+# Table of Contents 
+  1. [Introduction](#1-introduction) 
+  2. [Requirements](#2-requirements)
 
-# Introduction
 
-The full QiTech Framework loop: 
+# 1. Introduction
+
+The EL2004 LED example is the simplest possible complete machine: four digital outputs, one boolean config value, one screen to flip it. It demonstrates the full QiTech Framework loop: 
 
 YAML schema → machine struct → runtime → EtherCAT terminal → LED
 
 and the other direction, how the machine shows in up in the TUI to operate it.
+At the end you will have a standalone Cargo project no clone of the framework repository needed that finds the terminal on the bus and toggles its outputs live.
+
 <img width="722" height="705" alt="Screenshot 2026-08-18 at 13 18 21" src="https://github.com/user-attachments/assets/a8ad52c1-3389-4595-9d1e-1bfaa074a8f4" />
 
+# 2. Requirements
 
+Hardware: 
+- Beckhoff EL2004 EtherCAT Terminal (4-channel digital output)
+- Beckhoff EK1100 EtherCAT Coupler
+- 24 V DC power supply (AC/DC adapter + DC hollow plug)
+- Jumper / bridge wires (0.5–1.5 mm² recommended)
+- A Linux PC (Ubuntu/Debian recommended)
+- Standard Ethernet cable
+- Flat screwdriver
 
+Software:
+- Linux with a wired Ethernet port (EtherCAT needs raw network access this is why we run with sudo later)
+- [Rust toolchain](https://rustup.rs/) (stable) and git
+- No QiTech repositories need to be cloned everything arrives as a Cargo dependency
 
 ## Creating a new Project using cargo init
 
