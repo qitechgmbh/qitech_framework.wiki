@@ -10,12 +10,12 @@ The full QiTech Framework loop:
 
 YAML schema → machine struct → runtime → EtherCAT terminal → LED
 
-and the other direction, how the achine shows in up in the TUI to operate it.
+and the other direction, how the machine shows in up in the TUI to operate it.
 <img width="1312" height="720" alt="Screenshot 2026-08-17 at 12 57 29" src="https://github.com/user-attachments/assets/5d0309ac-db87-4459-862b-b5e27d8a395b" />
 
 
 
-## Creating a new Project using cargo innit
+## Creating a new Project using cargo init
 
 We build this example as a standalone Cargo project, no clone of the framework repository needed. Create an empty project and enter it:
 
