@@ -224,42 +224,41 @@ Stop everything with the TUI's quit key.
 
 ## Building the machine: EL2004 digital output (LEDs on/off)
 
-Our Goal: toggle the terminal's LED outputs from the TUI. One boolean confignvalue, written to all four output ports, the smallest possible machine.
+Our goal: toggle the terminal's LED outputs from the TUI. One boolean config value, written to all four output ports, the smallest possible machine.
+
+We build everything in `src/main.rs`, from top to bottom: first the struct, then the three traits the runtime demands, one by one.
 
 ### The machine struct
 
-A machine in the QiTech Framework is plain data: handles to its hardware and to its registered properties. Ours needs exactly two fields:
+A machine in the QiTech Framework is plain data: handles to its hardware and to its registered properties. Ours needs exactly two fields. Add this **above `fn main()`**, and the two imports at the **top of the file**:
 
-​```rust
+```rust
 use std::{cell::RefCell, rc::Rc};
 use ethercat_hal::devices::beckhoff_modules::el2004::EL2004;
 use qitech_framework::machine::ConfigProperty;
 
-#[derive(Machine)]
 pub struct EL2004Machine {
     leds_on: ConfigProperty<bool>,
     el2004: Rc<RefCell<EL2004>>,
 }
-​```
+```
 
-- **`leds_on`**: a typed handle to the `leds_on` config value we will declare in the YAML schema. Reading `.get()` always returns the current value, no matter where it was last set (TUI, API, default).
-- **`el2004`**: the handle to the terminal driver. `Rc<RefCell<…>>` because the runtime and the machine share access to the device.
+- **`leds_on`** — a typed handle to the `leds_on` config value we will declare in the YAML schema. Reading `.get()` always returns the current value, no matter where it was last set (TUI, default).
+- **`el2004`** — the handle to the terminal driver. `Rc<RefCell<…>>` because the runtime and the machine share access to the device.
 
-The `EL2004` driver lives in the hardware library. Add it to your `Cargo.toml`:
+The `EL2004` driver lives in the hardware library, add one more line to the `[dependencies]` in your `Cargo.toml`:
 
-​```toml
+```toml
 ethercat_hal = { git = "https://github.com/qitechgmbh/qitech_lib", rev = "530355c00baf6335f6085441c2a497d9ac060af6" }
-​```
+```
 
 Don't worry that nothing compiles yet! The struct alone isn't a machine. The runtime demands three traits (`Machine`, `MachineDescriptor`, `MachineBuild`), and we implement them one by one in the next sections.
-​
-
 
 ### Register the machine with the runtime
 
-Add the machine to the runtime configuration with `.machine::<…>()`:
+Inside `fn main()`, add the machine to the runtime configuration with `.machine::<…>()`:
 
-​```rust
+```rust
 let config = RuntimeConfiguration::new()
     .cycle_period(Duration::from_millis(100))
     .ethercat(EtherCATConfig {
@@ -268,26 +267,25 @@ let config = RuntimeConfiguration::new()
         stay_in_preop: false,
     })
     .machine::<EL2004Machine>();
-​```
+```
 
-Try to compile **it fails on purpose:** the runtime demands three traits (`Machine`, `MachineDescriptor`, `MachineBuild`) that our struct doesn't implement yet. The compiler errors are our to-do list for the next sections.
+Try to compile: **it fails on purpose:** the runtime demands three traits (`Machine`, `MachineDescriptor`, `MachineBuild`) that our struct doesn't implement yet. The compiler errors are our to-do list for the next sections.
 
 ### First trait: `Machine`
 
-`act()` is called by the runtime **every cycle** (every 100 ms with our config), this is where a machine's continuous logic lives. For now it does nothing; we come back to it at the very end:
+`act()` is called by the runtime **every cycle** (every 100 ms with our config) this is where a machine's continuous logic lives. For now it does nothing; we come back to it at the very end. Add this **below the struct**:
 
-​```rust
+```rust
 impl Machine for EL2004Machine {
     fn act(&mut self, dt: Duration) -> qitech_framework::machine::ActResult {
         Ok(())
     }
 }
-​```
+```
 
 ### The YAML schema
 
-Create **`el2004_machine.yml` next to your `Cargo.toml`** this file is the machine's public interface:
-
+Create a new file **`el2004_machine.yml` next to your `Cargo.toml`** (not inside `src/`) this file is the machine's public interface:
 
 ```yaml
 qms_version: 1.0
@@ -302,16 +300,31 @@ config:
   leds_on: !boolean
 ```
 
-config:
-  leds_on: !boolean​
-
 - **`qms_version` / `revision`**: the schema format version, and *your* machine's interface version (bump it when you change the interface).
 - **`identification`**: the machine's identity. These values **must match** the ones in `MachineDescriptor` (next section), or the runtime rejects the machine at startup.
-- **`config.leds_on: !boolean`** one switchable value. Everything under `config:` automatically becomes editable in the TUI that is our entire user interface, no UI code needed.
+- **`config.leds_on: !boolean`**: one switchable value. Everything under `config:` automatically becomes editable in the TUI — that is our entire user interface, no UI code needed.
 
-### Second trait: `MachineBuild`
+### Second trait: `MachineDescriptor`
 
-`build()` is called by the runtime when it assembles the machine. The `BuildContext` is our toolbox start with the empty skeleton:
+The descriptor tells the runtime *who* this machine is and *what* its interface looks like it binds the YAML file to the struct. Add this **below the `Machine` impl**:
+
+```rust
+impl MachineDescriptor for EL2004Machine {
+    const IDENTIFICATION: MachineIdentification = MachineIdentification {
+        vendor_id: 0,
+        machine_id: 0,
+    };
+
+    const SCHEMA: &'static str = include_str!("../el2004_machine.yml");
+}
+```
+
+- **`IDENTIFICATION`**: must match the `identification` block in the YAML exactly. `0`/`0` is fine for this example.
+- **`SCHEMA`**: `include_str!` embeds the YAML into the binary at compile time; the path is relative to `src/`, so `../el2004_machine.yml` points next to your `Cargo.toml`. No file to ship alongside the executable.
+
+### Third trait: `MachineBuild`
+
+`build()` is called by the runtime when it assembles the machine. The `BuildContext` is our toolbox — add the empty skeleton **below the `MachineDescriptor` impl**:
 
 ```rust
 impl MachineBuild for EL2004Machine {
@@ -321,13 +334,13 @@ impl MachineBuild for EL2004Machine {
 }
 ```
 
-First, find our terminal on the bus:
+Now we fill it, step by step. First, find our terminal on the bus:
 
 ```rust
 let el2004 = ctx.find_ethercat_device::<EL2004>(0)?;
 ```
 
-The `0` selects *which* EL2004 if several are connected with a single terminal, the first one. If the terminal is missing, `build()` fails with a clear error instead of silently doing nothing.
+The `0` selects *which* EL2004 if several are connected — with a single terminal, the first one. If the terminal is missing, `build()` fails with a clear error instead of silently doing nothing.
 
 Next, get the handle for our config value from the schema:
 
@@ -340,7 +353,7 @@ let leds_on = ctx
 
 The name **must match the YAML exactly** (`leds_on`) and the type (`bool`) must match `!boolean` — both are checked at startup. `.default(false)` means: LEDs off until someone toggles them.
 
-Finally, return the finished machine:
+Finally, return the finished machine — all three lines together inside `build()`:
 
 ```rust
 Ok(Self {
@@ -351,7 +364,7 @@ Ok(Self {
 
 ### Back to `act()`: write the outputs
 
-Now the empty `act()` from earlier gets its job — every cycle, write the current config value to all four output ports:
+Now the empty `act()` from earlier gets its job — every cycle, write the current config value to all four output ports. Replace the body of your `Machine` impl:
 
 ```rust
 impl Machine for EL2004Machine {
@@ -368,20 +381,10 @@ impl Machine for EL2004Machine {
 ```
 
 - `self.leds_on.get()`: reads the current value of the config property, wherever it was last set (TUI, default).
-- `set_output(port, …)`: comes from the `DigitalOutputDevice` trait, so make sure it is imported: `use ethercat_hal::io::digital_output::DigitalOutputDevice;`
-- The runtime pushes the outputs to the bus after every `act()`, that is all the machine has to do.
+- `set_output(port, …)`: comes from the `DigitalOutputDevice` trait, so make sure it is imported at the top of the file: `use ethercat_hal::io::digital_output::DigitalOutputDevice;`
+- The runtime pushes the outputs to the bus after every `act()` that is all the machine has to do.
 
-### Run it!
-
-Everything compiles now. Build, then run with `sudo` (EtherCAT needs a raw network socket):
-
-```bash
-cargo build && sudo ./target/debug/el2004_example
-```
-
-In the TUI you should see: EtherCAT reaches **Op**, the machine **EL2004 (0)** appears, and its Config tab shows `leds_on: false`.
-
-Select `leds_on`, set it to `true` — **the LEDs on the terminal light up.** Set it back, they go dark. That is the whole loop: YAML schema → TUI entry → config property → `act()` → EtherCAT output → light.
+If anything doesn't compile, compare your file with the [Complete Code](#6-complete-code) below.
 
 ## 5. Demo in the TUI
 
@@ -395,11 +398,11 @@ In the TUI you should see: EtherCAT reaches **Op**, the machine **EL2004 (0)** a
 
 <img width="600" alt="The machine appears: EtherCAT in Op, EL2004 (0) in the machine list, leds_on in the Config tab" src="https://github.com/user-attachments/assets/b9780c1a-a9fa-48b0-bfb9-d7b78f238083" />
 
-Select `leds_on`, set it to `true` — **the LEDs on the terminal light up.** Set it back, they go dark. That is the whole loop: YAML schema → TUI entry → config property → `act()` → EtherCAT output → light.
+Select `leds_on`, set it to `true`  **the LEDs on the terminal light up.** Set it back, they go dark. That is the whole loop: YAML schema → TUI entry → config property → `act()` → EtherCAT output → light.
 
 The Events tab of `leds_on` tells the same story as a protocol: `Registered` with `default=false`, then `true => Accepted`, then `false => Accepted`.
 
-<!-- 📷 Screenshot: Events tab of leds_on (Registered → true Accepted → false Accepted) · 📷 Photo: terminal with LEDs lit -->
+
 
 ---
 
