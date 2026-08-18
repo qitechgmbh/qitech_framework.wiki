@@ -149,7 +149,7 @@ run_with_tui(config_rt, TuiConfiguration::default())
 <img width="721" height="721" alt="Screenshot 2026-08-17 at 14 04 03" src="https://github.com/user-attachments/assets/b9780c1a-a9fa-48b0-bfb9-d7b78f238083" />
 
 
-Stop everything with the TUI's quit key or `Ctrl+C`.
+Stop everything with the TUI's quit key.
 
 
 
@@ -167,6 +167,7 @@ use std::{cell::RefCell, rc::Rc};
 use ethercat_hal::devices::beckhoff_modules::el2004::EL2004;
 use qitech_framework::machine::ConfigProperty;
 
+#[derive(Machine)]
 pub struct EL2004Machine {
     leds_on: ConfigProperty<bool>,
     el2004: Rc<RefCell<EL2004>>,
@@ -240,26 +241,7 @@ config:
 - **`identification`**: the machine's identity. These values **must match** the ones in `MachineDescriptor` (next section), or the runtime rejects the machine at startup.
 - **`config.leds_on: !boolean`** one switchable value. Everything under `config:` automatically becomes editable in the TUI that is our entire user interface, no UI code needed.
 
-
-### Second trait: `MachineDescriptor`
-
-The descriptor tells the runtime *who* this machine is and *what* its interface looks like it binds the YAML file to the struct:
-
-```rust
-impl MachineDescriptor for EL2004Machine {
-    const IDENTIFICATION: MachineIdentification = MachineIdentification {
-        vendor_id: 0,
-        machine_id: 0,
-    };
-
-    const SCHEMA: &'static str = include_str!("../el2004_machine.yml");
-}
-```
-
-- **`IDENTIFICATION`**: must match the `identification` block in the YAML exactly. `0`/`0` is fine for this example.
-- **`SCHEMA`**: `include_str!` embeds the YAML into the binary at compile time; the path is relative to `src/`, so `../el2004_machine.yml` points next to your `Cargo.toml`. No file to ship alongside the executable.
-
-### Third trait: `MachineBuild`
+### Second trait: `MachineBuild`
 
 `build()` is called by the runtime when it assembles the machine. The `BuildContext` is our toolbox start with the empty skeleton:
 
