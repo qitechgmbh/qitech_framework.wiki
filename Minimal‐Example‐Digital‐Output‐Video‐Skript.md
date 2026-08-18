@@ -245,12 +245,6 @@ pub struct EL2004Machine {
 - **`leds_on`**: a typed handle to the `leds_on` config value we will declare in the YAML schema. Reading `.get()` always returns the current value, no matter where it was last set (TUI, default).
 - **`el2004`**: the handle to the terminal driver. `Rc<RefCell<…>>` because the runtime and the machine share access to the device.
 
-The `EL2004` driver lives in the hardware library, add one more line to the `[dependencies]` in your `Cargo.toml`:
-
-```toml
-ethercat_hal = { git = "https://github.com/qitechgmbh/qitech_lib", rev = "530355c00baf6335f6085441c2a497d9ac060af6" }
-```
-
 Don't worry that nothing compiles yet! The struct alone isn't a machine. The runtime demands three traits (`Machine`, `MachineDescriptor`, `MachineBuild`), and we implement them one by one in the next sections.
 
 ### Register the machine with the runtime
