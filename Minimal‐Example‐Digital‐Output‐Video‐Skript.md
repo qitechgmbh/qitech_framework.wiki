@@ -72,7 +72,8 @@ Power: connect the 24 V adapter to the hollow plug used earlier. Example AC/DC a
 
 Ethernet: use a standard LAN cable to connect your PC directly to the EK1100's upper RJ45 port. No switch, no router, EtherCAT is not regular Ethernet traffic. The final powered-up setup:
 
-<img width="197" height="341" alt="Screenshot 2026-08-18 at 15 10 10" src="https://github.com/user-attachments/assets/dab32c10-62e3-48d6-9f20-3eb869d4ad4f" />
+
+<img width="197" height="341" alt="Screenshot 2026-08-18 at 15 10 10" src="https://github.com/user-attachments/assets/44f7915c-9c38-4cc8-9c6e-6d7a127a9294" />
 
 
 
