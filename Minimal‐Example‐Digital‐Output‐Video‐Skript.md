@@ -243,8 +243,8 @@ pub struct EL2004Machine {
 }
 ```
 
-- **`leds_on`** — a typed handle to the `leds_on` config value we will declare in the YAML schema. Reading `.get()` always returns the current value, no matter where it was last set (TUI, default).
-- **`el2004`** — the handle to the terminal driver. `Rc<RefCell<…>>` because the runtime and the machine share access to the device.
+- **`leds_on`**: a typed handle to the `leds_on` config value we will declare in the YAML schema. Reading `.get()` always returns the current value, no matter where it was last set (TUI, default).
+- **`el2004`**: the handle to the terminal driver. `Rc<RefCell<…>>` because the runtime and the machine share access to the device.
 
 The `EL2004` driver lives in the hardware library, add one more line to the `[dependencies]` in your `Cargo.toml`:
 
