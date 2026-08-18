@@ -158,7 +158,7 @@ This is your first checkpoint: `cargo run` must open the TUI without errors befo
 
 Now we tell the runtime to actually talk to the bus. Only the configuration changes, the rest of `main()` stays as it is:
 
-​```rust
+```rust
 use std::time::Duration;
 use qitech_framework::runtime::EtherCATConfig;
 
@@ -168,7 +168,7 @@ let config_rt = RuntimeConfiguration::new()
         master_config: Default::default(),
         stay_in_preop: false,
     });
-​```
+```
 
 **What the fields mean:**
 
