@@ -116,8 +116,10 @@ ethercat_hal = { git = "https://github.com/qitechgmbh/qitech_lib", rev = "530355
 - **`qitech_framework`**:the machine toolkit and the runtime that executes your machine in a fixed cycle.
 - **`qitech_framework_tui`**: the terminal interface we will operate the machine with.
 - **`qitech_lib`**: the hardware abstraction layer; it contains the driver for the EL2004 terminal we use later.
+<img width="652" height="1047" alt="Screenshot 2026-08-19 at 14 23 30" src="https://github.com/user-attachments/assets/103dd08b-8d12-4c02-b52d-7ec47e72f962" />
 
-<img width="442" height="705" alt="Screenshot 2026-08-18 at 13 14 51" src="https://github.com/user-attachments/assets/34313e17-f173-4e0b-b14f-5941da4c7345" />
+
+
 
 
 
