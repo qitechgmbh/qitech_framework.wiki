@@ -219,16 +219,15 @@ pub fn main() {
 }
 ```
 
-## 6. Putting it all together
+## 6. Running the Machine (with TUI)
 
 ```rust
 use std::time::Duration;
 
 use qitech_framework::Runtime;
 use qitech_framework::RuntimeConfiguration;
-use qitech_framework_tui::App;
-use qitech_framework_tui::TuiConfiguration;
 use qitech_lib::modbus::devices::qitech_laser::LaserDevice;
+use qitech_framework::run_with_tui;
 
 pub fn main() {
     let rt_config = RuntimeConfiguration::new()
@@ -240,26 +239,8 @@ pub fn main() {
     )
     .machine::<LaserV1>();
 
-    let tui_config = TuiConfiguration::new()
-        .refresh_rate(Duration::from_secs_f64(1.0 / 32.0));
-
-    // --- run it ---
-    run_tui(config)
-}
-
-fn run_tui(config: RuntimeConfiguration) {
-    let (session_rt, session_tui) = session::crossbeam(64);
-
-    thread::spawn(move || {
-        let rt = Runtime::init(config, session_rt).unwrap();
-        _ = rt.run();
-    });
-
-    // run slightly faster than the export interval so we don't stay behind
-    let config = TuiConfiguration::new().refresh_rate(Duration::from_secs_f64(1.0 / 40.0));
-
-    // TODO: remove anyhow from TUI
-    let app = Tui::create(config).unwrap();
-    app.run(session_tui).unwrap()
+     run_with_tui(config_rt, TuiConfiguration::default())
+        .await
+        .unwrap()
 }
 ```
