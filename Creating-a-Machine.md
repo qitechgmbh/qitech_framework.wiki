@@ -1,5 +1,3 @@
-# Creating a Machine
-
 This guide walks through building a machine with the QiTech Framework, from an empty crate in your own project to a running machine you can control from the TUI. It assumes you know Rust and have read [Resources](Resources).
 
 For reference, the framework repository contains complete, working examples in `examples/apps/`:

@@ -1,5 +1,3 @@
-# QiTech Framework Wiki
-
 The QiTech Framework is a Rust framework for building machines that run on EtherCAT and Modbus hardware. The **Runtime** runs the machines. A **controller**, such as the [TUI](TUI), the [Hub](Hub) or your own implementation, connects to the Runtime to watch and operate them.
 
 ## Start here

@@ -1,5 +1,3 @@
-# Subscriptions
-
 A **subscription** lets one machine read another machine's [value resources](Resources#value-resources-and-signal-resources) directly inside the Runtime, cycle by cycle, without going through the controller.
 
 Typical uses: a winder that follows an extruder's line speed, a cutter that needs a laser's measured diameter, or a production line whose stations coordinate.
@@ -45,7 +43,7 @@ sequenceDiagram
     end
 
     C->>R: UnsubscribeMachine { provider, subscriber }
-    R->>S: unsubscribe(provider)  (should happen, see Known issues)
+    R->>S: unsubscribe(provider)
     R->>R: drop LifetimeTokenOwner → all tokens expire
     R-->>C: response Ok + RuntimeEvent::SubscriptionRemoved
 ```
@@ -206,11 +204,3 @@ For framework developers:
 
 - An expired-token panic in `act` brings down the **whole Runtime thread**, not just one machine. Treat it as an assertion that catches bugs, not as error handling.
 - Anything that ends a subscription must **notify the subscriber** (`Machine::unsubscribe`) **and** drop the owner, in that order.
-
-## Known issues
-
-- **`Machine::unsubscribe` is never called.** The `UnsubscribeMachine` handler drops the owner, but it never calls `instance.machine.unsubscribe(provider)`. A subscriber following the rules above keeps its handles, and **its next read panics, which takes the Runtime down**. The fix: call `unsubscribe(provider)` before `subscriptions.remove(&provider)`.
-- **Removing a provider doesn't end its subscriptions.** Owners live on the *subscriber*, keyed by provider. When a provider is removed after an `Irrecoverable` error, nothing drops those owners, so subscribers go on reading the dead machine's last cached values without any error. Removing a machine should end every subscription to it.
-- **Panicking is the only failure mode.** A fallible accessor such as `RemoteProperty::try_get() -> Option<&T>` would let a machine handle a lost subscription itself.
-- **`SubscriptionAdded.resources` is always empty** (`// TODO: record resources`). The controller can't see which resources a subscription uses.
-- **Subscribing a machine to itself isn't rejected.** Nothing checks `provider != subscriber`.

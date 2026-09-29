@@ -1,5 +1,3 @@
-# Vendors
-
 Every machine type is identified by a **`vendor_id`** and a **`machine_id`** (`MachineIdentification`). The vendor id says *who* defined the machine type. The machine id is chosen by that vendor. `qitech_framework_core/vendors.toml` is the registry of vendor ids.
 
 Together, the two ids make a machine type globally unique. The pair appears in every schema, in every message about a machine on the wire, in the `vendor:machine:serial` instance identity, and in the machine identity stored in EtherCAT device EEPROMs. Two vendors must therefore never share an id.

@@ -1,5 +1,3 @@
-# Reports
-
 A **report** (`RuntimeReport`) is the Runtime's periodic message to the controller. It carries everything that happened since the previous report: request results, resource history, measurement samples, runtime events and timing statistics. While a session is running, reports are the **only** thing the Runtime sends (see [Protocol](Protocol#4-running)).
 
 Code: `qitech_framework_core/src/report/` (types) and `Runtime::export_report_if_due` in `qitech_framework/src/runtime/mod.rs` (assembly).
@@ -31,7 +29,7 @@ struct RuntimeReport {
     timings:   TimingsReport,        // cycle statistics for this window
     machines:  MachinesReport,       // resource activity for this window
     events:    Vec<RuntimeEvent>,    // runtime-level events
-    logs:      Vec<LogRecord>,       // log output (reserved, see Known issues)
+    logs:      Vec<LogRecord>,       // log output
 }
 ```
 
@@ -182,15 +180,3 @@ records   ≈ number of changes in the window
 ```
 
 For example, 10 machines with 8 measurements each and no statistics send 80 snapshots per report, which at 32 Hz is 2,560 per second. Each snapshot carries its path as a `String`. Keep an eye on this before you add many machines or enable statistics everywhere.
-
-## Known issues
-
-- **No sequence number.** A report has no counter, so a controller can't *detect* a missing or duplicated report. The "every report, in order" guarantee depends entirely on the transport. A `sequence: u64` field (the Runtime already counts exports in `export_count`) would make it checkable.
-- **Timings can't be read.** The `TimingsReport` fields are private and have no getters. The only public accessor, `duration_avg()`, divides `duration_peak` instead of `duration_total` by `cycle_count`, so it returns the wrong value. Neither the TUI nor the Hub shows timings.
-- **`logs` is always empty.** Nothing writes `LogRecord`s. Machine and runtime logging goes to `tracing` or stdout instead.
-- **`AddedMachine` is never emitted.** Machines appear through the init event `MachineBuildCompleted` instead.
-- **`StatsReport` is unused.** It is defined, but it isn't part of `RuntimeReport`.
-- **`SubscriptionAdded.resources` is always empty** (see [Subscriptions](Subscriptions#known-issues)).
-- **Sending clones the whole report.** The Runtime sends `self.report.clone()` and then resets it, instead of moving it out with `mem::take`. That is an extra allocation of every list, on the real-time thread, 32 times per second.
-- **Measurement sampling is O(machines × measurements).** For every measurement slot, the Runtime scans the machine list to skip removed machines (`// TODO: faster way to eliminate slots`).
-- **Paths are repeated as strings in every record and snapshot.** Interning paths during the schema sync and sending an index instead would shrink reports considerably.

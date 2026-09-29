@@ -1,5 +1,3 @@
-# TUI
-
 The TUI (`qitech_framework_tui`) is a terminal user interface for running and testing machines. It is a full [controller](Protocol): it connects to the Runtime, shows every machine's resources live, and lets you change config properties, run commands and manage subscriptions from the keyboard.
 
 Use it while developing and commissioning machines. For production setups with persistence, APIs or several clients, use the Hub (`qitech_framework_hub`).
@@ -27,7 +25,7 @@ async fn main() {
 2. It starts the Runtime on its own thread.
 3. It runs the TUI on the current tokio runtime until you quit.
 
-When the TUI exits, `run_with_tui` waits for the Runtime thread and returns the first error from either side. See *Known issues* for how quitting currently works.
+When the TUI exits, `run_with_tui` waits for the Runtime thread and returns the first error from either side. 
 
 ### Configuration
 

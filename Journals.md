@@ -1,5 +1,3 @@
-# Journals
-
 A **journal** is the Runtime's append-only log of what happened to a machine's [resources](Resources) since the last report. Every change a controller needs to know about, such as a config write, a state change, a command becoming unavailable or an event being emitted, is written to a journal first. On each report export, the journals are drained into the `RuntimeReport`.
 
 Journals are the reason a controller can rebuild the complete, ordered history of every machine without the Runtime keeping any history itself. That's what the protocol means by "reports are deltas" (see [Protocol](Protocol)).
@@ -117,15 +115,3 @@ In `Runtime::export_report_if_due`, each journal is drained **in full** into the
 - Show `Rejected` writes to the user. They explain why a setting "didn't stick".
 - Match `origin: Request { request_id }` against your own pending requests to show who changed what.
 - Never skip a report. A missing report means missing records, and your rebuilt state diverges silently.
-
-## Known issues
-
-These are the places where the current implementation doesn't fully deliver the guarantees above:
-
-- **Handles write to the real journal during build.** Only `Registered` goes to the temporary journal. A `ConfigProperty`, `StateProperty` or `EventEmitter` created in `build` already points at the real journal. If `build` calls `set` or `emit` before returning, that record:
-  - is exported even if the build later fails, and
-  - lands **before** the `Registered` record, because the temporary journal is imported afterwards.
-- **Clamping changes values without recording them.** `ConfigProperty::set_min_clamped` and `set_max_clamped` may change the current value and the default, but they only record `ConstraintsChanged`. A controller rebuilding state from the journal ends up with the old value.
-- **Config `set` records no-op writes.** `ConfigProperty::set` with an unchanged value still records `Written { changed: false }`, while `StateProperty::set` records nothing in that case. A machine that calls `config.set(x)` every cycle produces about 300 records per report.
-- **Allocation on the hot path.** Every record allocates a `String` for its path (`path.to_string()`), events also allocate for their JSON payload, and the buffers are `Vec`s that grow without limit until the next export. This is fine at current rates, but it contradicts the "no allocation in `act`" goal.
-- **`import` isn't timestamp-ordered.** It appends the temporary records after whatever is already in the real journal, which is harmless only while nothing writes to the real journal during build (see the first point).

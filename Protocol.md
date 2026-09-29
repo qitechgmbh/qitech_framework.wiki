@@ -1,5 +1,3 @@
-# Runtime ↔ Controller Protocol
-
 The **Runtime** runs the machines. The **controller** is whatever sits on the other side of the connection: the TUI, the Hub, or your own implementation. It receives the Runtime's data and sends it requests. This document describes how the two talk to each other: the rules, the phases of a session, the messages, and the transports.
 
 Code: `qitech_framework_core/src/session/` (protocol, handshake, transports), `qitech_framework_core/src/report/` (what the Runtime sends) and `qitech_framework_core/src/request.rs` (what the controller sends).

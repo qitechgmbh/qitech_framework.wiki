@@ -1,5 +1,3 @@
-# Hub
-
 The Hub (`qitech_framework_hub`) is the framework's async [controller](Protocol) for building **integrations**. It holds the session with the Runtime and fans the data out to your own code: an HTTP or WebSocket API, a database writer, a cloud uplink, an automation script, and so on.
 
 Where the [TUI](TUI) is a finished application for a person at a terminal, the Hub is a **framework for your own controller**. It handles the protocol for you, and you plug in two kinds of module:
@@ -121,7 +119,7 @@ Every actor is spawned as its own tokio task when the Hub starts, and it runs un
 ```rust
 pub struct ActorContext {
     pub schemas: Swappable<SchemaRegistry>,    // machine types known from the current session
-    pub machines: Swappable<MachineRegistry>,  // reserved, currently always empty (see Known issues)
+    pub machines: Swappable<MachineRegistry>,  // reserved, currently always empty
     // + a private request sender
 }
 

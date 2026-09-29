@@ -1,5 +1,3 @@
-# Resources
-
 A **resource** is anything a machine exposes to the outside world under a name. Together, a machine's resources form its **interface**: everything a controller, a user interface or another machine can see or do with it.
 
 There are five kinds of resource:

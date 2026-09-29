@@ -1,5 +1,3 @@
-# Quantities and Units
-
 Physical values in the framework carry their unit, such as a diameter in millimeters, a speed in meters per minute or a temperature in °C. `qitech_framework_core/quantities.toml` is the **single list of every physical quantity and unit the framework supports**. Build-time code generation turns it into schema tags, Rust types, conversions and macros.
 
 ## The file
