@@ -169,17 +169,25 @@ You don't choose `request_id`s. The Hub assigns and matches them for you.
 
 This section is for people working on the Hub itself.
 
-```
-                        ┌────────────────────── qitech_framework_hub::run ──────────────────────┐
-                        │                                                                       │
- Runtime ◄── session ──►│ session_manager ──── listeners (sync callbacks)                       │
-                        │     │   ▲                                                             │
-                        │     │   │ per-session request channel (sent via request_dispatcher)   │
-                        │     │   │                                                             │
-                        │     ▼   │                                                             │
-                        │ report broadcast ──► transaction_manager ◄── request channel ◄── actors│
-                        │  (Arc<RuntimeReport>)   request_id ↔ oneshot responder                │
-                        └───────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    Runtime(["Runtime"])
+    actors(["actors"])
+
+    subgraph run ["qitech_framework_hub::run"]
+        direction LR
+        sm["session_manager"]
+        listeners["listeners<br/>(sync callbacks)"]
+        rb["report broadcast<br/>(Arc#lt;RuntimeReport#gt;)"]
+        tm["transaction_manager<br/>request_id ↔ oneshot responder"]
+    end
+
+    Runtime <-- session --> sm
+    sm --> listeners
+    sm --> rb
+    rb --> tm
+    actors -- request channel --> tm
+    tm -- "per-session request channel<br/>(sent via request_dispatcher)" --> sm
 ```
 
 `run(config, provider)` spawns everything into one `JoinSet` and waits for all tasks. A task that panics is logged with `eprintln!` and doesn't stop the others.
