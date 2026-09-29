@@ -188,6 +188,19 @@ flowchart LR
     rb --> tm
     actors -- request channel --> tm
     tm -- "per-session request channel<br/>(sent via request_dispatcher)" --> sm
+
+    classDef external fill:#334155,stroke:#1e293b,color:#f8fafc
+    classDef task fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef channel fill:#fef3c7,stroke:#d97706,color:#78350f
+    classDef callback fill:#f1f5f9,stroke:#64748b,color:#334155
+
+    class Runtime,actors external
+    class sm,tm task
+    class rb channel
+    class listeners callback
+
+    style run fill:transparent,stroke:#94a3b8,stroke-dasharray:5 5,color:#64748b
+    linkStyle default stroke:#64748b
 ```
 
 `run(config, provider)` spawns everything into one `JoinSet` and waits for all tasks. A task that panics is logged with `eprintln!` and doesn't stop the others.
