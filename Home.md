@@ -1,5 +1,9 @@
 The QiTech Framework is a Rust framework for building machines that run on EtherCAT and Modbus hardware. The **Runtime** runs the machines. A **controller**, such as the [TUI](TUI), the [Hub](Hub) or your own implementation, connects to the Runtime to watch and operate them.
 
+## ⚠️ Development Status
+This repository is currently under active development. Breaking changes are expected, and the API and functionality may change without notice.
+External issues and feature requests may not be addressed until the project reaches a more stable stage.
+
 ## Start here
 
 - **New to the framework?** Build your first machine with the [Digital Output minimal example](Minimal-Example-Digital-Output-Video-Script). Then read [Creating a Machine](Creating-a-Machine) for the full guide.
